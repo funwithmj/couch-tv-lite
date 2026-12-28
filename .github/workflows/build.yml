@@ -18,10 +18,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Put the Lite home screen into the app
+      - name: Add the extras to Couch TV's home screen
         run: |
-          test -f web/index.html || { echo "The web folder is missing from your repository"; exit 1; }
-          cp -r web/. upstream/tv-home/web/
+          test -f addon/addon.js || { echo "The addon folder is missing from your repository"; exit 1; }
+          cp addon/*.js upstream/tv-home/web/
+          sed -i 's#<title>Home</title>#<title>Home</title>\n<script src="films.js"></script><script src="city.js"></script><script src="addon.js"></script>#' upstream/tv-home/web/index.html
+          grep -q 'src="addon.js"' upstream/tv-home/web/index.html
           sed -i 's/applicationId = "app.couchtv.launcher"/applicationId = "app.couchtv.lite"/' upstream/tv-home/android/app/build.gradle.kts
           sed -i 's/android:label="Couch TV"/android:label="Couch TV Lite"/' upstream/tv-home/android/app/src/main/AndroidManifest.xml
       - name: Signing key (made once, then reused so updates install over the old app)
