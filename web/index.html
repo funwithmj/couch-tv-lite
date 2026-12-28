@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Couch TV Lite</title>
+<meta name="claude:search" content="A TV home screen based on the open-source Couch TV launcher, driven with arrow keys like a remote. It has a dock, film rows, a movie picker quiz, a quick panel and a detailed drifting night city screensaver. In a browser it uses sample apps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="fill">
+    <img id="sbg" class="fill" alt="" src="img/scene-night.jpg">
+    <div class="clockwrap"><div id="date"></div><div id="clock"></div></div>
+    <img id="sfg" class="fill" alt="" src="img/scene-night-fg.webp">
+    <canvas id="artA" class="fill fade" width="640" height="360"></canvas>
+    <canvas id="artB" class="fill fade" width="640" height="360"></canvas>
+    <div id="shade" class="fill"></div>
+  </div>
+  <div id="info"></div>
+  <div id="browse"></div>
+  <div id="top"><div></div><div class="group" id="tools"></div></div>
+  <div id="side" class="layer"><div id="panel" class="glass"><div id="panelIn"></div></div></div>
+  <div id="sheet" class="layer"><div id="sheetIn"></div></div>
+  <div id="menu" class="layer"></div>
+  <div id="idle" class="layer"></div>
+  <div id="toast" class="glass"></div>
+</div>
+<div id="remote">
+  <button data-k="s">Panel</button><button data-k="ArrowUp">▲</button><button data-k="m">Menu</button>
+  <button data-k="ArrowLeft">◀</button><button data-k="Enter">OK</button><button data-k="ArrowRight">▶</button>
+  <button data-k="Escape">Back</button><button data-k="ArrowDown">▼</button><button data-k="i">City</button>
+</div>
+<script src="settings.js"></script>
+<script src="films.js"></script>
+<script src="city.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
