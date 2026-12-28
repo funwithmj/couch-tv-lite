@@ -18,6 +18,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Lighter home for less lag, and no profile buttons
+        run: |
+          python3 - <<'PY'
+          import json
+          c = json.load(open("upstream/config.example.json"))
+          c["people"] = []
+          c.setdefault("home", {}).update(lighter=True, moving_tiles=False)
+          c["weather"] = None
+          json.dump(c, open("upstream/config.json", "w"))
+          PY
       - name: Add the extras to Couch TV's home screen
         run: |
           test -f addon/addon.js || { echo "The addon folder is missing from your repository"; exit 1; }
