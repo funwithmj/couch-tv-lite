@@ -56,3 +56,32 @@ The Social Network|2010|120|Drama|Thoughtful
   const [name, year, mins, genres, tone] = line.split("|");
   return { id: "f:" + name, name, year: +year, mins: +mins, genres: genres.split(","), tone, film: true };
 });
+
+/* Shows: name | first year | minutes per episode (approx.) | genres | mood */
+window.FILMS = window.FILMS.concat(`
+The Office|2005|22|Comedy|Light
+Parks and Recreation|2009|22|Comedy|Light
+Brooklyn Nine-Nine|2013|22|Comedy,Mystery|Light
+Schitt's Creek|2015|22|Comedy,Family|Light
+Ted Lasso|2020|35|Comedy,Drama|Light
+The Bear|2022|32|Drama,Comedy|Tense
+Abbott Elementary|2021|22|Comedy|Light
+Only Murders in the Building|2021|33|Comedy,Mystery|Light
+Breaking Bad|2008|48|Drama,Thriller|Tense
+Better Call Saul|2015|50|Drama|Thoughtful
+Severance|2022|50|Sci-fi,Thriller,Mystery|Tense
+Stranger Things|2016|55|Sci-fi,Horror,Mystery|Tense
+The Last of Us|2023|55|Drama,Action,Horror|Tense
+Fallout|2024|55|Sci-fi,Action|Tense
+Sherlock|2010|90|Mystery,Thriller|Tense
+The Mandalorian|2019|40|Sci-fi,Action,Family|Light
+Avatar: The Last Airbender|2005|23|Animation,Family,Action|Light
+Arcane|2021|42|Animation,Action,Drama|Tense
+Gravity Falls|2012|22|Animation,Family,Mystery|Light
+Black Mirror|2011|60|Sci-fi,Thriller|Thoughtful
+Outlander|2014|60|Romance,Drama|Thoughtful
+The Haunting of Hill House|2018|55|Horror,Drama|Tense
+`.trim().split("\n").map(line => {
+  const [name, year, mins, genres, tone] = line.split("|");
+  return { id: "s:" + name, name, year: +year, mins: +mins, genres: genres.split(","), tone, show: true, film: true };
+}));

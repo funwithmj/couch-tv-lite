@@ -64,6 +64,34 @@ window.City = (() => {
     g.fillStyle = grad(g, 0, 812, 0, BASE, [[0, "#ffedc4"], [1, "#d99a5b"]]); g.fillRect(x + 60, 812, 240, 48);
     g.fillStyle = "#2b2144"; for (let i = 60; i <= 300; i += 40) g.fillRect(x + i - 1.5, 812, 3, 48);
   }
+  /* nods to old, public domain stories, built into the front street */
+  function stories(g) {
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const box = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const tri = (x1, y1, x2, y2, x3, y3, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.fill(); };
+    const oval = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+    const tag = (text, x, y, col) => { g.font = "700 18px Inter,sans-serif"; const w = g.measureText(text).width + 22; box(x - w / 2, y - 15, w, 30, "#0b0f1e"); g.fillStyle = col; g.fillText(text, x, y + 1); };
+    // Dracula's castle
+    box(1240, 660, 300, 200, "#120e24");
+    [[1220, 70, 560], [1350, 80, 500], [1500, 60, 600]].forEach(([x, w, y]) => { box(x, y, w, BASE - y, "#17112c"); tri(x - 8, y, x + w / 2, y - 80, x + w + 8, y, "#241a44"); box(x + w / 2 - 6, y + 34, 12, 26, "#ffb14a"); });
+    for (let x = 1300; x < 1500; x += 44) box(x, 710, 14, 34, "#ffb14a");
+    g.strokeStyle = "#0a0814"; g.lineWidth = 3; [[1290, 470], [1440, 430], [1475, 500]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 18, y); g.quadraticCurveTo(x - 9, y - 12, x, y); g.quadraticCurveTo(x + 9, y - 12, x + 18, y); g.stroke(); });
+    // 221B Baker Street, with a detective in the window
+    box(1800, 640, 190, 220, "#2a1c28"); box(1848, 672, 94, 100, "#ffd58a");
+    oval(1895, 716, 17, 20, "#1a1018"); oval(1895, 699, 27, 8, "#1a1018"); oval(1895, 692, 17, 10, "#1a1018"); box(1870, 734, 50, 38, "#1a1018");
+    g.strokeStyle = "#1a1018"; g.lineWidth = 5; g.beginPath(); g.moveTo(1910, 722); g.lineTo(1928, 732); g.lineTo(1928, 721); g.stroke();
+    tag("221B BAKER ST", 1895, 804, "#ffd58a");
+    // the Emerald City and its yellow brick road
+    [[2230, 190], [2262, 260], [2300, 340], [2342, 240], [2376, 170]].forEach(([x, h]) => { box(x - 17, BASE - h, 34, h, "#14715c"); tri(x - 20, BASE - h, x, BASE - h - 56, x + 20, BASE - h, "#35d6a0"); box(x - 3, BASE - h + 22, 6, h - 60, "#8dffd0"); });
+    for (let i = 0; i < 34; i++) box(2160 + i * 8.5, 848 + (i % 2) * 5, 8, 6, "#ffd23f");
+    // Frankenstein's laboratory
+    box(3000, 640, 150, 220, "#1c2230"); box(2990, 628, 170, 14, "#2b3448");
+    box(3030, 570, 6, 60, "#6d7a99"); box(3114, 570, 6, 60, "#6d7a99"); oval(3033, 566, 9, 9, "#9fe8ff"); oval(3117, 566, 9, 9, "#9fe8ff");
+    box(3047, 676, 56, 66, "#b8ff8a"); box(3073, 676, 4, 66, "#1c2230"); box(3047, 706, 56, 4, "#1c2230");
+    // the Time Machine's clock shop
+    box(120, 700, 170, 160, "#33244a"); g.strokeStyle = "#e8c46a"; g.lineWidth = 6; g.beginPath(); g.arc(205, 752, 38, 0, 7); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(205, 752); g.lineTo(205, 724); g.moveTo(205, 752); g.lineTo(226, 762); g.stroke(); tag("THE TIME MACHINE", 205, 822, "#e8c46a");
+  }
   function strip(depth) {
     const c = make(STRIP, BASE), g = c.getContext("2d"), r = rng([7, 23, 41][depth]);
     const p = [
@@ -73,12 +101,12 @@ window.City = (() => {
     ][depth];
     for (let x = 0; x < STRIP;) {
       let w = Math.round(p.w[0] + r() * p.w[1]); if (STRIP - x - w < p.w[0]) w = STRIP - x;
-      const inCinema = depth === 2 && x + w > 560 && x < 980;
+      const inCinema = depth === 2 && [[560, 980], [1200, 1580], [1780, 2010], [2140, 2420], [2640, 3060], [2980, 3170], [100, 310]].some(([a, b]) => x + w > a && x < b);
       tower(g, r, x, Math.min(w, STRIP - x) - (depth ? 6 : 2), inCinema ? 100 : p.h[0] + r() * r() * p.h[1] * 1.6, p);
       x += w;
     }
     if (depth === 1) { spire(g, 1500); spire(g, 3300); }
-    if (depth === 2) { cinema(g, 580); cinema(g, 2660); }
+    if (depth === 2) { cinema(g, 580); cinema(g, 2660); stories(g); }
     return c;
   }
   /* a soft, rippled mirror image, painted once */
@@ -106,14 +134,10 @@ window.City = (() => {
     const c = make(W, H), g = c.getContext("2d"), r = rng(99);
     g.fillStyle = grad(g, 0, 0, 0, BASE, [[0, "#050b1f"], [.4, "#132553"], [.7, "#4a4a80"], [.86, "#a5688a"], [1, "#e89a78"]]); g.fillRect(0, 0, W, H);
     for (let i = 0; i < stars; i++) { g.fillStyle = `rgba(225,235,255,${.2 + r() * .6})`; const s = r() < .94 ? 1.4 : 2.6; g.fillRect(r() * W, r() * r() * 520, s, s); }
-    const halo = g.createRadialGradient(1540, 190, 50, 1540, 190, 260); halo.addColorStop(0, "rgba(255,232,205,.32)"); halo.addColorStop(1, "rgba(255,232,205,0)");
-    g.fillStyle = halo; g.fillRect(1280, 0, 520, 450);
-    g.fillStyle = grad(g, 1490, 140, 1590, 240, [[0, "#fffaf0"], [1, "#e9d6bd"]]); g.beginPath(); g.arc(1540, 190, 56, 0, 7); g.fill();
-    g.fillStyle = "rgba(170,145,125,.18)"; [[1522, 172, 13], [1558, 208, 9], [1530, 214, 6]].forEach(([x, y, s]) => { g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); });
     return c;
   }
   function build() {
-    const layers = [0, 1, 2].map(i => ({ img: strip(i), speed: [6, 12, 24][i] }));
+    const layers = [0, 1, 2].map(i => ({ img: strip(i), speed: [14, 28, 55][i] }));
     layers.forEach(l => l.mirror = mirror(l.img));
     art = { layers, sky: sky(260), cars: ["#d85a6a", "#4f8fd0", "#dfe5f2", "#d9a94f", "#4fae9c"].map(car) };
   }
@@ -124,12 +148,46 @@ window.City = (() => {
     const g = canvas.getContext("2d"), r = rng(5);
     const glints = Array.from({ length: calm ? 25 : 70 }, () => [r() * W, WATER + 8 + r() * 140, 12 + r() * 46, r() * 7]);
     let raf = 0, last = 0, t0 = 0;
-    const slide = (img, x, y) => { g.drawImage(img, x, y); if (x + STRIP < W) g.drawImage(img, x + STRIP, y); };
+    const disc = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+    function drawMoon(s) {
+      const x = ((s * 6 + 1500) % (W + 300)) - 150, y = 190 + Math.sin(s / 40) * 50;
+      disc(x, y, 96, 96, "rgba(255,232,205,.07)"); disc(x, y, 58, 58, "#f8ecd8");
+      disc(x - 20, y - 16, 12, 12, "#e2d0b6"); disc(x + 12, y + 24, 8, 8, "#e2d0b6");
+      // A Trip to the Moon: the capsule lands in the moon's eye
+      g.save(); g.translate(x + 22, y - 10); g.rotate(-.5); g.fillStyle = "#59647d"; g.fillRect(0, -9, 40, 18); disc(40, 0, 7, 9, "#8a96b3"); disc(0, 0, 9, 13, "#c9b596"); g.restore();
+    }
+    function story(s) {
+      // a War of the Worlds tripod striding behind the streets
+      const tx = W + 200 - (s * 22 % (W + 900)), step = Math.sin(s * 1.6) * 16;
+      g.strokeStyle = "#0e1830"; g.lineWidth = 7; g.beginPath();
+      [[-44 + step, 0], [0, -step], [44 - step, step / 2]].forEach(([a]) => { g.moveTo(tx, 470); g.lineTo(tx + a * .5, 600); g.lineTo(tx + a * 1.6, 850); });
+      g.stroke(); disc(tx, 460, 54, 24, "#16233f"); disc(tx - 14, 458, 8, 8, "#ff6b5e");
+      // the White Rabbit, late, hopping along with his watch
+      const rx = (s * 80) % (W + 200) - 100, ry = 846 - Math.abs(Math.sin(s * 5)) * 26;
+      disc(rx, ry, 18, 13, "#f4f4fb"); disc(rx + 17, ry - 12, 10, 10, "#f4f4fb"); disc(rx + 13, ry - 30, 4, 14, "#f4f4fb"); disc(rx + 22, ry - 29, 4, 14, "#f4f4fb"); disc(rx - 18, ry - 3, 6, 6, "#f4f4fb"); disc(rx + 28, ry + 2, 6, 6, "#e8c46a");
+    }
+    function river(s) {
+      // Treasure Island's pirate ship
+      const px = (s * 26 + 300) % (W + 500) - 250, py = 1000 + Math.sin(s * 1.3) * 4;
+      g.fillStyle = "#2b1a16"; g.beginPath(); g.moveTo(px - 90, py - 14); g.lineTo(px + 100, py - 26); g.lineTo(px + 70, py + 18); g.lineTo(px - 70, py + 18); g.fill();
+      g.fillStyle = "#4a3226"; g.fillRect(px - 36, py - 130, 6, 116); g.fillRect(px + 34, py - 150, 6, 130);
+      g.fillStyle = "#e9dfc8"; [[-33, -118, 34], [37, -138, 42], [37, -84, 36]].forEach(([a, b, w]) => { g.beginPath(); g.moveTo(px + a - w, py + b); g.quadraticCurveTo(px + a + 14, py + b + 20, px + a - w, py + b + 42); g.lineTo(px + a + w, py + b + 42); g.quadraticCurveTo(px + a + w + 16, py + b + 20, px + a + w, py + b); g.fill(); });
+      g.fillStyle = "#111"; g.fillRect(px + 40, py - 166, 30, 18); disc(px + 55, py - 157, 5, 5, "#fff");
+      // Moby Dick surfacing
+      const wx = W - ((s * 34 + 200) % (W + 600)) + 200, up = Math.sin(s / 3) * 12;
+      disc(wx, 1052 - up, 110, 30, "#dfe7f2"); disc(wx - 70, 1044 - up, 6, 6, "#1a2540");
+      g.fillStyle = "#dfe7f2"; g.beginPath(); g.moveTo(wx + 96, 1052 - up); g.lineTo(wx + 160, 1022 - up); g.lineTo(wx + 148, 1054 - up); g.fill();
+      if (Math.sin(s * .8) > .3) { g.strokeStyle = "rgba(220,240,255,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(wx - 40, 1024 - up); g.quadraticCurveTo(wx - 45, 975 - up, wx - 72, 992 - up); g.moveTo(wx - 40, 1024 - up); g.quadraticCurveTo(wx - 35, 975 - up, wx - 8, 992 - up); g.stroke(); }
+    }
+    const slide = (img, x, y) => { x = Math.round(x); g.drawImage(img, x, y); if (x + STRIP < W) g.drawImage(img, x + STRIP, y); };
     function frame(now) {
       raf = requestAnimationFrame(frame);
       if (now - last < 32) return; last = now; t0 = t0 || now;
       const s = (now - t0) / 1000, pace = calm ? .5 : 1;
+      const dx = 0, dy = Math.round(Math.sin(s / 23) * 14);
+      g.setTransform(1.03, 0, 0, 1.03, -29 + dx, -16 + dy);
       g.drawImage(art.sky, 0, 0);
+      drawMoon(s);
       const xs = art.layers.map(l => -((s * l.speed * pace) % STRIP));
       art.layers.forEach((l, i) => slide(l.img, xs[i], 0));
       // elevated line and a sleek train
@@ -137,6 +195,7 @@ window.City = (() => {
       const tx = (s * 150 * pace) % 4200 - 900;
       g.fillStyle = "#c3d2ee"; g.beginPath(); g.moveTo(tx, 810); g.lineTo(tx + 600, 810); g.quadraticCurveTo(tx + 648, 814, tx + 660, 838); g.lineTo(tx, 838); g.fill();
       g.fillStyle = "#14213f"; g.fillRect(tx + 8, 817, 606, 11); g.fillStyle = "#ffe4ad"; for (let i = 16; i < 600; i += 34) g.fillRect(tx + i, 818, 24, 9);
+      story(s);
       // road
       g.fillStyle = grad(g, 0, DECK, 0, WATER, [[0, "#0c1228"], [1, "#151b36"]]); g.fillRect(0, DECK, W, WATER - DECK);
       g.fillStyle = "rgba(170,190,240,.35)"; g.fillRect(0, DECK, W, 2);
@@ -148,6 +207,7 @@ window.City = (() => {
       // river
       g.fillStyle = grad(g, 0, WATER, 0, H, [[0, "#1a2550"], [1, "#040816"]]); g.fillRect(0, WATER, W, H - WATER);
       art.layers.forEach((l, i) => slide(l.mirror, xs[i], WATER));
+      river(s);
       for (const [x, y, w, p] of glints) { g.fillStyle = `rgba(255,214,160,${.1 + .2 * Math.abs(Math.sin(s * 1.2 + p))})`; g.fillRect((x + Math.sin(s * .6 + p) * 18), y, w, 1.5); }
     }
     raf = requestAnimationFrame(frame);
