@@ -1,0 +1,47 @@
+name: Build Couch TV Lite
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Seagey/couch-tv
+          ref: 133bee65b15c651ba1dbe65385e93659e155e046
+          path: upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Put the Lite home screen into the app
+        run: |
+          test -f web/index.html || { echo "The web folder is missing from your repository"; exit 1; }
+          cp -r web/. upstream/tv-home/web/
+          sed -i 's/applicationId = "app.couchtv.launcher"/applicationId = "app.couchtv.lite"/' upstream/tv-home/android/app/build.gradle.kts
+          sed -i 's/android:label="Couch TV"/android:label="Couch TV Lite"/' upstream/tv-home/android/app/src/main/AndroidManifest.xml
+      - name: Signing key (made once, then reused so updates install over the old app)
+        run: |
+          if [ ! -f app.keystore ]; then
+            keytool -genkeypair -keystore app.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Couch TV Lite"
+            git config user.name "github-actions" && git config user.email "actions@github.com"
+            git add app.keystore && git commit -m "Add the app signing key" && git push
+          fi
+      - name: Build
+        env:
+          COUCHTV_KEYSTORE: ${{ github.workspace }}/app.keystore
+        run: |
+          cd upstream/tv-home/android
+          chmod +x gradlew
+          ./gradlew assembleRelease -PupdateRepo= --no-daemon
+          cp app/build/outputs/apk/release/*.apk "$GITHUB_WORKSPACE/couch-tv-lite.apk"
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tv >/dev/null 2>&1 || gh release create tv --title "Couch TV Lite" --notes "Install on your TV."
+          gh release upload tv couch-tv-lite.apk --clobber
