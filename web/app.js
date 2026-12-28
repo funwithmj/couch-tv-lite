@@ -366,7 +366,8 @@ function press(k) {
 }
 /* hold OK for options */
 let holdTimer = 0, held = false, down = false;
-const norm = e => e.key === "ContextMenu" || e.keyCode === 82 && e.key !== "r" ? "m" : e.key === " " ? "Enter" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
+const CODES = { 13: "Enter", 23: "Enter", 37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown" };
+const norm = e => CODES[e.keyCode] ? CODES[e.keyCode] : e.key === "ContextMenu" || e.keyCode === 82 && e.key !== "r" ? "m" : e.key === " " ? "Enter" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = norm(e);
@@ -413,7 +414,29 @@ setInterval(() => {
   if (!stopCity && !document.hidden && state.after && Date.now() - lastInput > state.after * 1000) startIdle();
 }, 1000);
 setInterval(loadWeather, 30 * 60000);
-function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $("#stage").style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; }
+/* fit the 1920x1080 stage to the screen. TV web views can report their size late or scroll the page,
+   so this runs again after loading and once a second. */
+let fitted = "";
+function fit() {
+  const d = document.documentElement;
+  const w = d.clientWidth || innerWidth, h = d.clientHeight || innerHeight;
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  d.scrollTop = d.scrollLeft = document.body.scrollTop = document.body.scrollLeft = 0;
+  if (!w || !h || fitted === w + "x" + h) return;
+  fitted = w + "x" + h;
+  const s = Math.min(w / 1920, h / 1080);
+  $("#stage").style.transform = `translate(${(w - 1920 * s) / 2}px,${(h - 1080 * s) / 2}px) scale(${s})`;
+}
+/* shows the screen numbers for a few seconds on the TV, to help track down sizing problems */
+function showSize() {
+  if (!REAL) return;
+  const b = el("div", "", `Lite v2 · screen ${document.documentElement.clientWidth}x${document.documentElement.clientHeight} · window ${innerWidth}x${innerHeight} · density ${devicePixelRatio}`);
+  b.style.cssText = "position:fixed;left:8px;bottom:4px;z-index:200;font:12px sans-serif;color:#fff;background:#000a;padding:3px 8px";
+  document.body.append(b); setTimeout(() => b.remove(), 15000);
+}
+addEventListener("load", () => { fit(); setTimeout(showSize, 800); });
+[100, 500, 1500].forEach(t => setTimeout(fit, t));
+setInterval(fit, 1000);
 addEventListener("resize", fit);
 fit(); applyLite(); if (state.scene !== "night") setScene(state.scene);
 build(); tick(); focus(); loadWeather();
